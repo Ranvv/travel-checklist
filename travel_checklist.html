@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✈️ 出发！旅行清单</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════ Reset & Base ═══════════════ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #fdf7f0;
+    --card-bg: #ffffff;
+    --text: #2d2b2a;
+    --text-light: #8a8580;
+    --shadow: 0 8px 32px rgba(0,0,0,0.07);
+    --shadow-hover: 0 12px 48px rgba(0,0,0,0.12);
+    --radius: 18px;
+    --radius-sm: 10px;
+    --transition: 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    --progress-bg: #e8e0d8;
+  }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(255,200,120,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(120,180,255,0.1) 0%, transparent 60%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 16px 120px;
+    overflow-x: hidden;
+  }
+
+  /* ═══════════════ Hero Header ═══════════════ */
+  .hero {
+    text-align: center;
+    padding: 48px 20px 28px;
+    position: relative;
+  }
+  .hero-icon {
+    font-size: 64px;
+    display: block;
+    margin-bottom: 8px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .hero h1 {
+    font-size: clamp(32px, 6vw, 52px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #e8751a, #d4456a, #6b3fa0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 2px;
+  }
+  .hero p {
+    color: var(--text-light);
+    font-size: 16px;
+    margin-top: 6px;
+    font-weight: 400;
+    letter-spacing: 4px;
+  }
+
+  /* ═══════════════ Trip-Type Selector ═══════════════ */
+  .trip-types {
+    max-width: 750px;
+    margin: 0 auto 24px;
+    padding: 0 8px;
+    text-align: center;
+  }
+  .trip-types-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-light);
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .trip-types-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .trip-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border: 2.5px solid #e0d8cf;
+    border-radius: 99px;
+    background: var(--card-bg);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-light);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  }
+  .trip-chip:hover {
+    border-color: #c8bfb5;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  }
+  .trip-chip:active {
+    transform: scale(0.96);
+  }
+  .trip-chip .chip-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #cdc6be;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+  }
+  .trip-chip.active .chip-dot {
+    background: #e8751a;
+    box-shadow: 0 0 10px rgba(232,117,26,0.5);
+  }
+  .trip-chip.active {
+    border-color: #e8751a;
+    background: #fff7f0;
+    color: #d0600d;
+    font-weight: 600;
+    box-shadow: 0 4px 18px rgba(232,117,26,0.12);
+  }
+  .trip-chip .chip-emoji {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .trip-chip .chip-badge {
+    font-size: 11px;
+    background: rgba(0,0,0,0.05);
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 500;
+    color: var(--text-light);
+    transition: all 0.3s ease;
+  }
+  .trip-chip.active .chip-badge {
+    background: rgba(232,117,26,0.12);
+    color: #d0600d;
+  }
+
+  /* ═══════════════ Progress Bar ═══════════════ */
+  .global-progress {
+    max-width: 750px;
+    margin: 0 auto 32px;
+    padding: 0 8px;
+  }
+  .global-progress .stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--text-light);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .global-progress .stats span:last-child {
+    color: #e8751a;
+    font-weight: 700;
+  }
+  .global-progress .track {
+    height: 8px;
+    background: var(--progress-bg);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .global-progress .fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #f5af19, #f12711, #d4456a);
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* ═══════════════ Category Grid ═══════════════ */
+  .checklist-grid {
+    max-width: 750px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ── Category Card ── */
+  .category {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: box-shadow var(--transition), transform 0.3s ease, opacity 0.5s ease, max-height 0.6s ease, margin 0.5s ease;
+    transform: translateY(0);
+    opacity: 1;
+    max-height: 3000px;
+  }
+  .category.card-entering {
+    animation: cardIn 0.55s ease forwards;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(24px); max-height: 0; }
+    to { opacity: 1; transform: translateY(0); max-height: 3000px; }
+  }
+  .category.card-removing {
+    animation: cardOut 0.45s ease forwards;
+  }
+  @keyframes cardOut {
+    from { opacity: 1; transform: translateY(0); max-height: 3000px; margin-bottom: 18px; }
+    to { opacity: 0; transform: translateY(-16px); max-height: 0; margin-bottom: 0; padding: 0; }
+  }
+  .category:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+  }
+
+  .category-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: padding 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .category-header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .category-header .left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .category-header .cat-emoji {
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+  .category-header h2 {
+    font-size: 17px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0.5px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  }
+  .category-header .cat-progress {
+    font-size: 12px;
+    color: rgba(255,255,255,0.75);
+    font-weight: 500;
+    margin-left: 8px;
+    white-space: nowrap;
+  }
+  .category-header .toggle-icon {
+    color: rgba(255,255,255,0.8);
+    font-size: 12px;
+    transition: transform 0.4s ease;
+    flex-shrink: 0;
+    width: 24px;
+    text-align: center;
+  }
+  .category-header .toggle-icon.collapsed {
+    transform: rotate(-90deg);
+  }
+
+  /* ── Category Colors ── */
+  .cat-docs .category-header        { background: linear-gradient(135deg, #1a2a6c, #b21f1f); }
+  .cat-clothes .category-header      { background: linear-gradient(135deg, #e8751a, #f5af19); }
+  .cat-health .category-header       { background: linear-gradient(135deg, #11998e, #38ef7d); }
+  .cat-electronics .category-header  { background: linear-gradient(135deg, #6b3fa0, #b06ab3); }
+  .cat-bag .category-header          { background: linear-gradient(135deg, #f093fb, #f5576c); }
+  .cat-home .category-header         { background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); }
+  .cat-food .category-header         { background: linear-gradient(135deg, #cb2d3e, #ef473a); }
+  .cat-entertainment .category-header{ background: linear-gradient(135deg, #4facfe, #00f2fe); }
+  .cat-beach .category-header        { background: linear-gradient(135deg, #0072ff, #00c6ff); }
+  .cat-mountain .category-header     { background: linear-gradient(135deg, #0b8793, #360033); }
+
+  /* ── Checklist Items ── */
+  .category-body {
+    padding: 4px 0;
+    overflow: hidden;
+    transition: max-height 0.45s ease, opacity 0.35s ease;
+    max-height: 3000px;
+    opacity: 1;
+  }
+  .category-body.hidden {
+    max-height: 0 !important;
+    opacity: 0;
+    padding: 0;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 22px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    position: relative;
+  }
+  .check-item:hover {
+    background: rgba(0,0,0,0.025);
+  }
+  .check-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 58px; right: 22px;
+    bottom: 0;
+    height: 1px;
+    background: #f0ebe5;
+  }
+
+  /* ── Custom Checkbox ── */
+  .check-item .checkbox {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2.5px solid #cdc6be;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+  .check-item .checkbox .checkmark {
+    width: 10px;
+    height: 6px;
+    border-left: 2.5px solid #fff;
+    border-bottom: 2.5px solid #fff;
+    transform: rotate(-45deg) scale(0);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    margin-top: -2px;
+  }
+  .check-item .checkbox.checked {
+    background: #e8751a;
+    border-color: #e8751a;
+    box-shadow: 0 2px 8px rgba(232,117,26,0.35);
+  }
+  .check-item .checkbox.checked .checkmark {
+    transform: rotate(-45deg) scale(1);
+    opacity: 1;
+  }
+  .check-item .checkbox:active {
+    transform: scale(0.9);
+  }
+
+  .check-item .item-emoji {
+    font-size: 18px;
+    flex-shrink: 0;
+    width: 24px;
+    text-align: center;
+  }
+  .check-item .item-label {
+    font-size: 15px;
+    font-weight: 450;
+    color: var(--text);
+    transition: all 0.3s ease;
+    flex: 1;
+  }
+  .check-item .item-label.done {
+    color: var(--text-light);
+    text-decoration: line-through;
+    opacity: 0.55;
+  }
+
+  /* ═══════════════ Empty hint ═══════════════ */
+  .empty-hint {
+    max-width: 750px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-light);
+    font-size: 15px;
+    animation: fadeInUp 0.5s ease;
+  }
+  .empty-hint .big-emoji {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 10px;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ═══════════════ Reset Button ═══════════════ */
+  .reset-area {
+    max-width: 750px;
+    margin: 24px auto 0;
+    text-align: center;
+  }
+  .reset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 99px;
+    background: #fff;
+    color: var(--text-light);
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    transition: all 0.3s ease;
+  }
+  .reset-btn:hover {
+    background: #ff6b6b;
+    color: #fff;
+    box-shadow: 0 6px 24px rgba(255,107,107,0.3);
+    transform: translateY(-2px);
+  }
+  .reset-btn:active {
+    transform: translateY(0) scale(0.97);
+  }
+
+  /* ═══════════════ Floating Progress ═══════════════ */
+  .floating-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border-top: 1px solid rgba(0,0,0,0.04);
+    padding: 12px 20px 16px;
+    box-shadow: 0 -4px 30px rgba(0,0,0,0.06);
+    z-index: 100;
+  }
+  .floating-bar-inner {
+    max-width: 750px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .floating-bar .fb-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+  .floating-bar .fb-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .floating-bar .fb-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-light);
+  }
+  .floating-bar .fb-num {
+    font-weight: 700;
+    color: #e8751a;
+  }
+  .floating-bar .fb-track {
+    height: 6px;
+    background: var(--progress-bg);
+    border-radius: 99px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+  .floating-bar .fb-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #f5af19, #f12711);
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .floating-bar .fb-percent {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    flex-shrink: 0;
+    min-width: 52px;
+    text-align: right;
+  }
+
+  /* ═══════════════ Motto ═══════════════ */
+  .motto {
+    max-width: 750px;
+    margin: 18px auto 0;
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-light);
+    font-style: italic;
+    font-weight: 300;
+    letter-spacing: 2px;
+    padding-bottom: 8px;
+  }
+
+  /* ═══════════════ Responsive ═══════════════ */
+  @media (max-width: 520px) {
+    body { padding: 0 10px 110px; }
+    .hero { padding: 28px 10px 20px; }
+    .hero-icon { font-size: 48px; }
+    .trip-chip { padding: 9px 16px; font-size: 13px; gap: 6px; }
+    .trip-chip .chip-emoji { font-size: 16px; }
+    .category-header { padding: 14px 16px; }
+    .category-header h2 { font-size: 15px; }
+    .category-header .cat-emoji { font-size: 22px; }
+    .check-item { padding: 8px 16px; }
+    .check-item .checkbox { width: 20px; height: 20px; }
+    .check-item .item-label { font-size: 14px; }
+    .floating-bar { padding: 10px 14px 14px; }
+    .floating-bar .fb-percent { font-size: 17px; min-width: 44px; }
+    .floating-bar .fb-icon { font-size: 22px; }
+  }
+
+  /* ═══════════════ Confetti burst on complete ═══════════════ */
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    animation: confettiFall var(--fall-duration, 3s) ease-in forwards;
+    opacity: 0;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg) scale(0); opacity: 1; }
+    10% { opacity: 1; transform: scale(1); }
+    100% { transform: translateY(100vh) rotate(var(--rot, 720deg)); opacity: 0; }
+  }
+  .celebration-text {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    font-size: 40px;
+    font-weight: 900;
+    text-align: center;
+    z-index: 1000;
+    pointer-events: none;
+    background: linear-gradient(135deg, #f5af19, #f12711);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: celebratePop 2.5s ease forwards;
+  }
+  .celebration-text .sub {
+    font-size: 18px;
+    display: block;
+    margin-top: 4px;
+    -webkit-text-fill-color: var(--text-light);
+    font-weight: 500;
+  }
+  @keyframes celebratePop {
+    0% { transform: translate(-50%, -50%) scale(0) rotate(-10deg); opacity: 0; }
+    20% { transform: translate(-50%, -50%) scale(1.15) rotate(2deg); opacity: 1; }
+    30% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+    80% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════ Hero ══════ -->
+<header class="hero">
+  <span class="hero-icon">🧳</span>
+  <h1>出发！旅行清单</h1>
+  <p>· 收拾行囊，说走就走 ·</p>
+</header>
+
+<!-- ══════ Trip-Type Selector ══════ -->
+<div class="trip-types">
+  <div class="trip-types-label">🎯 选择你的旅行场景</div>
+  <div class="trip-types-chips" id="tripTypeChips">
+    <div class="trip-chip" data-scene="beach">
+      <span class="chip-dot"></span>
+      <span class="chip-emoji">🏖️</span>
+      <span>海边度假</span>
+      <span class="chip-badge">+4项</span>
+    </div>
+    <div class="trip-chip" data-scene="mountain">
+      <span class="chip-dot"></span>
+      <span class="chip-emoji">⛰️</span>
+      <span>爬山徒步</span>
+      <span class="chip-badge">+8项</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ Global Progress ══════ -->
+<div class="global-progress">
+  <div class="stats">
+    <span>🏝️ 准备进度</span>
+    <span><span id="doneCount">0</span> / <span id="totalCount">0</span> 项已备齐</span>
+  </div>
+  <div class="track">
+    <div class="fill" id="progressFill" style="width:0%"></div>
+  </div>
+</div>
+
+<!-- ══════ Checklist Grid ══════ -->
+<div class="checklist-grid" id="checklistGrid"></div>
+
+<!-- ══════ Reset ══════ -->
+<div class="reset-area">
+  <button class="reset-btn" id="resetBtn">🔄 全部重置</button>
+</div>
+
+<p class="motto">「世界那么大，带上清单就出发 🌏」</p>
+
+<!-- ══════ Floating Bottom Bar ══════ -->
+<div class="floating-bar">
+  <div class="floating-bar-inner">
+    <span class="fb-icon">🎒</span>
+    <div class="fb-text">
+      <div class="fb-label">整理进度 · <span class="fb-num" id="fbDone">0</span>/<span id="fbTotal">0</span></div>
+      <div class="fb-track"><div class="fb-fill" id="fbFill"></div></div>
+    </div>
+    <div class="fb-percent" id="fbPercent">0%</div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// Data
+// ═══════════════════════════════════════════════
+const CATEGORIES = [
+  {
+    id: 'docs',
+    emoji: '📄',
+    name: '证件与资金',
+    optional: false,
+    items: [
+      '身份证', '护照', '签证', '银行卡', '现金',
+      '驾驶证', '酒店预订单', '机票/车票', '旅行保险单'
+    ]
+  },
+  {
+    id: 'clothes',
+    emoji: '👕',
+    name: '衣物与配饰',
+    optional: false,
+    items: [
+      'T恤/衬衫', '裤子/短裤', '裙子', '外套/冲锋衣', '睡衣',
+      '内衣裤', '袜子', '帽子', '墨镜',
+      '防晒衣', '防晒面罩', '拖鞋', '运动鞋', '正式鞋',
+      '配饰（项链/耳环/手链/发饰/丝巾）'
+    ]
+  },
+  {
+    id: 'health',
+    emoji: '💊',
+    name: '健康与洗护',
+    optional: false,
+    items: [
+      '牙刷/牙膏', '牙线', '漱口水', '洗面奶', '洗发水/沐浴露', '护肤品（水乳霜/精华/眼霜/面膜）', '防晒霜',
+      '隐形眼镜/护理液', '化妆品（粉底/眉笔/口红/眼影/卸妆）', '常用药品（感冒/肠胃/晕车/止痛/过敏）', '创可贴', '驱蚊液',
+      '身体乳', '护手霜', '剃须刀', '卷发棒', '吹风机', '卫生巾/护垫', '指甲刀', '棉签', '湿巾', '纸巾'
+    ]
+  },
+  {
+    id: 'electronics',
+    emoji: '📱',
+    name: '电子产品',
+    optional: false,
+    items: [
+      '手机', '充电器/数据线', '充电宝', '耳机', '相机/GoPro/pocket',
+      '存储卡/读卡器', '转换插头', '插排', '折叠烧水壶', '笔记本电脑/平板', '自拍杆', '手表'
+    ]
+  },
+  {
+    id: 'bag',
+    emoji: '🧳',
+    name: '随身包',
+    optional: false,
+    items: [
+      '颈枕', '眼罩', '耳塞', '零食', '水杯/保温杯',
+      '雨伞/雨衣', '口罩', '小笔记本 + 笔', '口香糖/薄荷糖'
+    ]
+  },
+  {
+    id: 'home',
+    emoji: '🏠',
+    name: '出发前检查',
+    optional: false,
+    items: [
+      '锁好门窗', '关闭燃气/水电', '倒垃圾', '收衣服', '宠物/植物托管',
+      '冰箱清理', '确认航班/车次时间', '下载离线地图', '告知家人行程', '手机设置旅行模式'
+    ]
+  },
+  {
+    id: 'food',
+    emoji: '🍽️',
+    name: '饮食准备',
+    optional: false,
+    items: [
+      '水', '零食/干粮', '泡面', '火腿肠/卤蛋', '水果', '面包/饼干', '速溶咖啡/茶包', '折叠碗'
+    ]
+  },
+  {
+    id: 'entertainment',
+    emoji: '🎮',
+    name: '旅途娱乐',
+    optional: false,
+    items: [
+      '下载好的电影/剧集', '播客/有声书', '游戏', '音乐播放列表', '阅读材料'
+    ]
+  },
+  {
+    id: 'beach',
+    emoji: '🐾',
+    name: '🏖️ 海边特供',
+    optional: true,
+    scene: 'beach',
+    items: [
+      '泳衣', '防晒霜（防水）', '防水手机袋',
+      '沙滩包'
+    ]
+  },
+  {
+    id: 'mountain',
+    emoji: '🏔️',
+    name: '⛰️ 爬山特供',
+    optional: true,
+    scene: 'mountain',
+    items: [
+      '登山鞋', '冲锋衣', '登山杖', '头灯/手电', '保温杯',
+      '压缩干粮', '急救包', '防风帽'
+    ]
+  }
+];
+
+// Emoji map for each item
+const ITEM_EMOJI = {
+  '身份证': '🆔', '护照': '📖', '签证': '✅', '银行卡': '💳', '现金': '💰',
+  '驾驶证': '🚗', '酒店预订单': '🏨', '机票/车票': '🎫', '旅行保险单': '🛡️',
+  'T恤/衬衫': '👔', '裤子/短裤': '👖', '裙子': '👗', '外套/冲锋衣': '🧥', '睡衣': '🛏️',
+  '内衣裤': '🩲', '袜子': '🧦', '泳衣': '🩱', '帽子': '🧢', '墨镜': '😎',
+  '防晒衣': '🥋', '防晒面罩': '🧕', '拖鞋': '🩴', '运动鞋': '👟', '正式鞋': '👞',
+  '配饰（项链/耳环/手链/发饰/丝巾）': '💍',
+  '牙刷/牙膏': '🪥', '牙线': '🪡', '漱口水': '🫧', '洗面奶': '🧴', '洗发水/沐浴露': '🚿', '护肤品（水乳霜/精华/眼霜/面膜）': '✨', '防晒霜': '☀️',
+  '隐形眼镜/护理液': '👁️', '化妆品（粉底/眉笔/口红/眼影/卸妆）': '💄', '常用药品（感冒/肠胃/晕车/止痛/过敏）': '💊', '创可贴': '🩹', '驱蚊液': '🦟',
+  '身体乳': '🧴', '护手霜': '🤲', '剃须刀': '🪒', '卷发棒': '🌀', '吹风机': '💨', '卫生巾/护垫': '🌸', '指甲刀': '✂️', '棉签': '🪡', '湿巾': '🧻', '纸巾': '📦',
+  '手机': '📱', '充电器/数据线': '🔌', '充电宝': '🔋', '耳机': '🎧', '相机/GoPro/pocket': '📷',
+  '存储卡/读卡器': '💾', '转换插头': '🔌', '插排': '🔌', '折叠烧水壶': '🫖', '笔记本电脑/平板': '💻', '自拍杆': '🤳', '手表': '⌚',
+  '颈枕': '🛌', '眼罩': '😴', '耳塞': '👂', '零食': '🍿', '水杯/保温杯': '🥤',
+  '雨伞/雨衣': '☂️', '口罩': '😷', '小笔记本 + 笔': '📝', '口香糖/薄荷糖': '🍬',
+  '锁好门窗': '🔒', '关闭燃气/水电': '🚫', '倒垃圾': '🗑️', '收衣服': '👚', '宠物/植物托管': '🐾',
+  '冰箱清理': '🧊', '确认航班/车次时间': '⏰', '下载离线地图': '🗺️', '告知家人行程': '👨‍👩‍👧', '手机设置旅行模式': '📲',
+  '水': '💧', '零食/干粮': '🍪', '泡面': '🍜', '火腿肠/卤蛋': '🥓', '水果': '🍎', '面包/饼干': '🥖', '速溶咖啡/茶包': '☕', '折叠碗': '🥣',
+  '下载好的电影/剧集': '🎬', '播客/有声书': '🎙️', '游戏': '🎮', '音乐播放列表': '🎵', '阅读材料': '📖',
+  '泳衣': '🩱', '防晒霜（防水）': '🏄', '防水手机袋': '📱', '沙滩包': '👜',
+  '登山鞋': '🥾', '冲锋衣': '🧥', '登山杖': '🏑', '头灯/手电': '🔦', '保温杯': '🧋',
+  '压缩干粮': '🥮', '急救包': '🆘', '防风帽': '⛑️'
+};
+
+// ═══════════════════════════════════════════════
+// State
+// ═══════════════════════════════════════════════
+const CHECK_STORAGE_KEY = 'travel_checklist_v4';
+const SCENE_STORAGE_KEY = 'travel_checklist_scenes_v4';
+
+let checkState = loadCheckState();
+let activeScenes = loadSceneState();
+let hasCelebrated = false;
+
+function loadCheckState() {
+  try {
+    const raw = localStorage.getItem(CHECK_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      CATEGORIES.forEach(cat => {
+        if (!parsed[cat.id]) parsed[cat.id] = {};
+        cat.items.forEach(item => {
+          if (parsed[cat.id][item] === undefined) parsed[cat.id][item] = false;
+        });
+      });
+      return parsed;
+    }
+  } catch(e) { /* ignore */ }
+  return buildDefaultCheckState();
+}
+
+function buildDefaultCheckState() {
+  const st = {};
+  CATEGORIES.forEach(cat => {
+    st[cat.id] = {};
+    cat.items.forEach(item => { st[cat.id][item] = false; });
+  });
+  return st;
+}
+
+function loadSceneState() {
+  try {
+    const raw = localStorage.getItem(SCENE_STORAGE_KEY);
+    if (raw) return new Set(JSON.parse(raw));
+  } catch(e) { /* ignore */ }
+  return new Set(); // Default: no optional scenes active
+}
+
+function saveAll() {
+  localStorage.setItem(CHECK_STORAGE_KEY, JSON.stringify(checkState));
+  localStorage.setItem(SCENE_STORAGE_KEY, JSON.stringify([...activeScenes]));
+}
+
+// Get categories that should be shown
+function getVisibleCategories() {
+  return CATEGORIES.filter(cat => !cat.optional || activeScenes.has(cat.scene));
+}
+
+// ═══════════════════════════════════════════════
+// Render
+// ═══════════════════════════════════════════════
+const grid = document.getElementById('checklistGrid');
+
+function render() {
+  grid.innerHTML = '';
+  const visibleCats = getVisibleCategories();
+
+  if (visibleCats.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-hint">
+        <span class="big-emoji">👆</span>
+        请在上方选择你的旅行场景<br>普通清单项目会自动展示
+      </div>
+    `;
+  }
+
+  visibleCats.forEach((cat, idx) => {
+    const card = document.createElement('div');
+    card.className = `category cat-${cat.id} card-entering`;
+    card.style.animationDelay = `${idx * 0.04}s`;
+
+    const catItems = checkState[cat.id];
+    const done = Object.values(catItems).filter(Boolean).length;
+    const total = cat.items.length;
+
+    // ── Header ──
+    const header = document.createElement('div');
+    header.className = 'category-header';
+    const collapsed = sessionStorage.getItem(`collapsed_${cat.id}`) === 'true';
+    header.innerHTML = `
+      <div class="left">
+        <span class="cat-emoji">${cat.emoji}</span>
+        <h2>${cat.name}</h2>
+        <span class="cat-progress">${done}/${total}</span>
+      </div>
+      <span class="toggle-icon ${collapsed ? 'collapsed' : ''}">▼</span>
+    `;
+    header.addEventListener('click', () => toggleCategory(cat.id));
+
+    // ── Body ──
+    const body = document.createElement('div');
+    body.className = `category-body ${collapsed ? 'hidden' : ''}`;
+    body.dataset.catId = cat.id;
+
+    cat.items.forEach(item => {
+      const checked = catItems[item] === true;
+      const label = document.createElement('div');
+      label.className = 'check-item';
+      const emoji = ITEM_EMOJI[item] || '📌';
+      label.innerHTML = `
+        <div class="checkbox ${checked ? 'checked' : ''}">
+          <div class="checkmark"></div>
+        </div>
+        <span class="item-emoji">${emoji}</span>
+        <span class="item-label ${checked ? 'done' : ''}">${item}</span>
+      `;
+      label.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleItem(cat.id, item);
+      });
+      body.appendChild(label);
+    });
+
+    card.appendChild(header);
+    card.appendChild(body);
+    grid.appendChild(card);
+  });
+
+  updateGlobalProgress();
+  updateChipUI();
+}
+
+// ═══════════════════════════════════════════════
+// Interactions
+// ═══════════════════════════════════════════════
+function toggleItem(catId, item) {
+  checkState[catId][item] = !checkState[catId][item];
+  saveAll();
+  updateUI(catId);
+  updateGlobalProgress();
+  checkFullCompletion();
+}
+
+function toggleCategory(catId) {
+  const body = document.querySelector(`.category-body[data-cat-id="${catId}"]`);
+  if (!body) return;
+  const icon = body.previousElementSibling.querySelector('.toggle-icon');
+  const isHidden = body.classList.toggle('hidden');
+  icon.classList.toggle('collapsed', isHidden);
+  sessionStorage.setItem(`collapsed_${catId}`, isHidden);
+}
+
+function updateUI(catId) {
+  const cat = CATEGORIES.find(c => c.id === catId);
+  if (!cat) return;
+  const body = document.querySelector(`.category-body[data-cat-id="${catId}"]`);
+  if (!body) return;
+  const checkItems = body.querySelectorAll('.check-item');
+  const catItems = checkState[catId];
+  let done = 0;
+
+  checkItems.forEach((el, i) => {
+    const item = cat.items[i];
+    const checked = catItems[item] === true;
+    const checkbox = el.querySelector('.checkbox');
+    const label = el.querySelector('.item-label');
+    checkbox.classList.toggle('checked', checked);
+    label.classList.toggle('done', checked);
+    if (checked) done++;
+  });
+
+  // Update header progress
+  const total = cat.items.length;
+  const header = body.previousElementSibling;
+  if (header) {
+    header.querySelector('.cat-progress').textContent = `${done}/${total}`;
+  }
+}
+
+function updateGlobalProgress() {
+  const visibleCats = getVisibleCategories();
+  let total = 0, done = 0;
+  visibleCats.forEach(cat => {
+    const items = checkState[cat.id];
+    total += cat.items.length;
+    done += Object.values(items).filter(Boolean).length;
+  });
+
+  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('totalCount').textContent = total;
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  document.getElementById('fbDone').textContent = done;
+  document.getElementById('fbTotal').textContent = total;
+  document.getElementById('fbFill').style.width = pct + '%';
+  document.getElementById('fbPercent').textContent = pct + '%';
+}
+
+function checkFullCompletion() {
+  const visibleCats = getVisibleCategories();
+  let total = 0, done = 0;
+  visibleCats.forEach(cat => {
+    const items = checkState[cat.id];
+    total += cat.items.length;
+    done += Object.values(items).filter(Boolean).length;
+  });
+
+  if (done === total && total > 0 && !hasCelebrated) {
+    hasCelebrated = true;
+    launchCelebration();
+  }
+}
+
+// ═══════════════════════════════════════════════
+// Scene Toggle
+// ═══════════════════════════════════════════════
+function toggleScene(sceneName) {
+  if (activeScenes.has(sceneName)) {
+    activeScenes.delete(sceneName);
+  } else {
+    activeScenes.add(sceneName);
+  }
+  hasCelebrated = false; // Reset celebration since total changed
+  saveAll();
+  render();
+}
+
+function updateChipUI() {
+  document.querySelectorAll('.trip-chip').forEach(chip => {
+    const scene = chip.dataset.scene;
+    chip.classList.toggle('active', activeScenes.has(scene));
+  });
+}
+
+// Bind chip clicks
+document.querySelectorAll('.trip-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    toggleScene(chip.dataset.scene);
+  });
+});
+
+// ═══════════════════════════════════════════════
+// Reset
+// ═══════════════════════════════════════════════
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('🔄 确定要全部重置吗？所有勾选和场景选择将被清除。')) return;
+  checkState = buildDefaultCheckState();
+  activeScenes = new Set();
+  hasCelebrated = false;
+  saveAll();
+  CATEGORIES.forEach(cat => {
+    const body = document.querySelector(`.category-body[data-cat-id="${cat.id}"]`);
+    if (body) updateUI(cat.id);
+  });
+  render();
+});
+
+// ═══════════════════════════════════════════════
+// Celebration 🎉
+// ═══════════════════════════════════════════════
+function launchCelebration() {
+  // Text
+  const text = document.createElement('div');
+  text.className = 'celebration-text';
+  text.innerHTML = '🎉 全部备齐！<span class="sub">旅途愉快！✈️</span>';
+  document.body.appendChild(text);
+  setTimeout(() => text.remove(), 3000);
+
+  // Confetti
+  const container = document.createElement('div');
+  container.className = 'confetti-container';
+  document.body.appendChild(container);
+
+  const colors = ['#f5af19', '#f12711', '#d4456a', '#11998e', '#6b3fa0', '#4facfe', '#e8751a', '#ff6b6b'];
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    const size = 6 + Math.random() * 10;
+    piece.style.width = size + 'px';
+    piece.style.height = size * (0.4 + Math.random() * 0.6) + 'px';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.setProperty('--fall-duration', (2 + Math.random() * 2) + 's');
+    piece.style.setProperty('--rot', (360 + Math.random() * 720) + 'deg');
+    piece.style.animationDelay = Math.random() * 0.8 + 's';
+    container.appendChild(piece);
+  }
+
+  setTimeout(() => container.remove(), 4000);
+}
+
+// ═══════════════════════════════════════════════
+// Init
+// ═══════════════════════════════════════════════
+render();
+</script>
+
+</body>
+</html>
